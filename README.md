@@ -118,16 +118,24 @@ PitchIQ requires sign-in (email + password) via [Supabase Auth](https://supabase
 4. Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and fill
    in `SUPABASE_URL` and `SUPABASE_ANON_KEY` (**Project Settings → API**).
    Use the public **anon** key only — never the `service_role` key.
-5. `pip install -r requirements.txt` and `streamlit run app.py`.
+5. **Create the profile table:** in Supabase open **SQL Editor → New query**,
+   paste the contents of `supabase/schema.sql`, and click **Run**. This creates
+   `pitcher_profiles` with row-level security so each user can only read and
+   write their own profile. (Safe to re-run.)
+6. `pip install -r requirements.txt` and `streamlit run app.py`.
 
 **Deploying:** Streamlit needs a long-running server, so use
 [Streamlit Community Cloud](https://streamlit.io/cloud) (free), Render, or
 Railway rather than Vercel. Add the same two values in the host's secrets
 settings.
 
-**Behavior:** the whole app is gated behind login, and signing out clears the
-session (chat, arsenal, uploaded PDFs). Sessions live in server memory, so a
-browser refresh signs the user out. Pitcher profiles are not yet saved per user.
+**Behavior:** the whole app is gated behind login. On **My Arsenal → Save
+profile**, the pitcher name, throwing hand, arsenal (including movement) and
+self-scouting notes are saved to the user's account and restored at next
+sign-in. Chat history and uploaded PDFs are *not* saved — they stay in session
+memory, and signing out clears them. Sessions live in server memory, so a
+browser refresh signs the user out (just sign back in; the saved profile
+returns).
 
 ## Project Structure
 
@@ -137,6 +145,7 @@ assets/
 └── logo.svg                  # Sidebar logo
 pitchiq/
 ├── auth.py                   # Supabase login: sign in/up/out, login screen, gate
+├── profile_store.py          # Save/load each user's pitcher profile (Supabase)
 ├── config.py                 # Constants: pitch types, analysis modes, limits
 ├── state.py                  # Session-state initialization & helpers
 ├── styles.py                 # Minimal dark-theme CSS
@@ -159,6 +168,8 @@ pitchiq/
     ├── extracted.py          # Extraction review/correction UI
     ├── scouting_report.py    # Hitter cards, stat tables, recommendations
     └── simulator.py          # Embeds the built Pitch Simulator
+supabase/
+└── schema.sql                # pitcher_profiles table + row-level security
 simulator/                    # Pitch Simulator source (Vite + React + TS)
 ├── src/engine/               # Simulation engine + Vitest tests (no UI code)
 ├── src/data/                 # Sample pitcher/hitters (synthetic) + loaders

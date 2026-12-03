@@ -5,8 +5,10 @@ from __future__ import annotations
 import plotly.graph_objects as go
 import streamlit as st
 
+from pitchiq.auth import current_user
 from pitchiq.config import MOVEMENT_RANGE, PITCH_COLORS, PITCH_TYPES, THROWING_HANDS
 from pitchiq.data.sample_data import DEFAULT_ARSENAL
+from pitchiq.profile_store import ERROR_KEY, ProfileStoreError, save_profile
 
 
 def render_pitcher_profile() -> None:
@@ -15,6 +17,11 @@ def render_pitcher_profile() -> None:
         "Tell PitchIQ about yourself. Your profile and arsenal provide the context "
         "the Scout workspace uses to personalize game plans."
     )
+    if st.session_state.get(ERROR_KEY):
+        st.warning(
+            f"{st.session_state[ERROR_KEY]} Your changes will stay in this session "
+            "until saving works; sign out and back in to retry loading."
+        )
 
     # --- Identity -----------------------------------------------------------
     col_name, col_hand = st.columns([2, 1])
@@ -138,7 +145,13 @@ def render_pitcher_profile() -> None:
             st.error("Add at least one pitch to your arsenal before saving.")
         else:
             st.session_state.profile_saved = True
-            st.success("Profile saved for this session!")
+            user = current_user()
+            try:
+                save_profile(user)
+            except ProfileStoreError as err:
+                st.warning(f"Kept for this session only. {err}")
+            else:
+                st.success("Profile saved to your account!")
 
     if st.session_state.profile_saved and st.session_state.throwing_hand:
         name = st.session_state.pitcher_name or "Unnamed pitcher"

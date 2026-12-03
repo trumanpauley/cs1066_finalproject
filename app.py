@@ -11,6 +11,7 @@ import streamlit as st
 
 from pitchiq.auth import render_account_sidebar, require_login
 from pitchiq.config import APP_ICON, APP_NAME, APP_TAGLINE
+from pitchiq.profile_store import load_profile_once
 from pitchiq.state import init_state
 from pitchiq.styles import inject_css
 from pitchiq.ui.extracted import render_extracted_data
@@ -54,6 +55,7 @@ def main() -> None:
     inject_css()
     # Everything below this line requires a signed-in user.
     user = require_login()
+    load_profile_once(user)  # restore the saved profile before any widgets render
     if _LOGO_PATH.exists():
         st.logo(str(_LOGO_PATH), size="large")
 

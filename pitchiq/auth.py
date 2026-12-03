@@ -68,6 +68,11 @@ def _get_client():
     return client
 
 
+def get_client():
+    """Public accessor for this visitor's (signed-in) Supabase client."""
+    return _get_client()
+
+
 # ------------------------------------------------------------ session state
 
 def current_user() -> AuthUser | None:
