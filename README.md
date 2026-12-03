@@ -103,13 +103,40 @@ streamlit run app.py
 
 Streamlit will open the app in your browser (default: http://localhost:8501).
 
+## User Logins (Supabase)
+
+PitchIQ requires sign-in (email + password) via [Supabase Auth](https://supabase.com/auth).
+
+**Setup**
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. In **Authentication → Providers**, make sure **Email** is enabled. For quick
+   testing you can turn off **Confirm email**; leave it on for real use.
+3. In **Authentication → URL Configuration**, set **Site URL** to your app's
+   URL (`http://localhost:8501` locally, your deployed URL in production) so
+   confirmation emails link back to the app.
+4. Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and fill
+   in `SUPABASE_URL` and `SUPABASE_ANON_KEY` (**Project Settings → API**).
+   Use the public **anon** key only — never the `service_role` key.
+5. `pip install -r requirements.txt` and `streamlit run app.py`.
+
+**Deploying:** Streamlit needs a long-running server, so use
+[Streamlit Community Cloud](https://streamlit.io/cloud) (free), Render, or
+Railway rather than Vercel. Add the same two values in the host's secrets
+settings.
+
+**Behavior:** the whole app is gated behind login, and signing out clears the
+session (chat, arsenal, uploaded PDFs). Sessions live in server memory, so a
+browser refresh signs the user out. Pitcher profiles are not yet saved per user.
+
 ## Project Structure
 
 ```
-app.py                        # Entry point: page config, navigation, footer
+app.py                        # Entry point: page config, login gate, navigation, footer
 assets/
 └── logo.svg                  # Sidebar logo
 pitchiq/
+├── auth.py                   # Supabase login: sign in/up/out, login screen, gate
 ├── config.py                 # Constants: pitch types, analysis modes, limits
 ├── state.py                  # Session-state initialization & helpers
 ├── styles.py                 # Minimal dark-theme CSS

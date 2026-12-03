@@ -39,6 +39,22 @@ h1, h2, h3, h4 {
     margin: 0;
 }
 
+/* ---------- Login screen ---------- */
+.auth-hero {
+    text-align: center;
+    margin: 6vh 0 1.5rem 0;
+}
+.auth-hero h1 {
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: #f2f4f8;
+    margin: 0 0 0.4rem 0;
+}
+.auth-hero p {
+    color: #8b93a3;
+    margin: 0;
+}
+
 /* ---------- Tags on assistant messages ---------- */
 .depth-tag {
     display: inline-block;
