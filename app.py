@@ -9,6 +9,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from pitchiq.auth import render_account_sidebar, require_login
 from pitchiq.config import APP_ICON, APP_NAME, APP_TAGLINE
 from pitchiq.state import init_state
 from pitchiq.styles import inject_css
@@ -51,6 +52,8 @@ def main() -> None:
     )
     init_state()
     inject_css()
+    # Everything below this line requires a signed-in user.
+    user = require_login()
     if _LOGO_PATH.exists():
         st.logo(str(_LOGO_PATH), size="large")
 
@@ -65,6 +68,7 @@ def main() -> None:
                 url_path="library"),
     ]
     nav = st.navigation(pages)
+    render_account_sidebar(user)
     nav.run()
 
     st.markdown(
